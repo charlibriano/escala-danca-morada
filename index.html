@@ -155,11 +155,19 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 }
 </style>
 
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0a0e1a">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Escala Dança">
 </head><body>
 <div class="app">
   <header class="top">
     <div class="brand"><b>Gerador de Escala</b><span id="topinfo"></span></div>
-    <div class="acts"><button class="btn" id="copiar" type="button">Copiar texto</button><button class="btn btn-main" id="baixar" type="button">Baixar PNG</button></div>
+    <div class="acts"><button class="btn" id="instalar" type="button" hidden>Instalar app</button><button class="btn" id="copiar" type="button">Copiar texto</button><button class="btn btn-main" id="baixar" type="button">Baixar PNG</button></div>
   </header>
   <main class="work">
     <section class="stage" aria-label="Prévia da imagem"><div class="cvwrap" id="cvwrap"><canvas id="cv" width="2160" height="2700"></canvas></div></section>
@@ -803,6 +811,12 @@ document.getElementById('copiar').addEventListener('click',()=>{const txt=textoE
   try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(()=>toast('Texto copiado. É só colar no grupo.'),manual)}else manual()}catch(e){manual()}});
 document.getElementById('m-fechar').addEventListener('click',()=>{document.getElementById('m-texto').hidden=true});
 document.getElementById('m-texto').addEventListener('click',e=>{if(e.target.id==='m-texto')e.target.hidden=true});
+/* ---------- instalar como app ---------- */
+let pedidoInstalar=null;const bInst=document.getElementById('instalar');
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();pedidoInstalar=e;bInst.hidden=false});
+bInst.addEventListener('click',async()=>{if(!pedidoInstalar)return;pedidoInstalar.prompt();const r=await pedidoInstalar.userChoice.catch(()=>null);pedidoInstalar=null;bInst.hidden=true;
+  if(r&&r.outcome==='accepted')toast('App instalado. Abra pelo ícone "Escala Dança".')});
+window.addEventListener('appinstalled',()=>{bInst.hidden=true});
 /* ---------- download ---------- */
 document.getElementById('baixar').addEventListener('click',async()=>{
   const blob=await new Promise(r=>cv.toBlob(r,'image/png'));if(!blob){toast('Não foi possível gerar a imagem.',true);return}
@@ -819,4 +833,5 @@ if(document.fonts){Promise.all(fontes.map(f=>document.fonts.load(f).catch(()=>{}
 </script>
 
 
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}</script>
 </body></html>
